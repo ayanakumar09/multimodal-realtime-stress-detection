@@ -1,0 +1,16 @@
+# Model and inference
+torch
+numpy
+scipy
+librosa
+transformers        # wav2vec2-base, roberta-base
+neurokit2           # R-peak detection for HRV
+
+# Local server that receives heart rate from the watch
+flask
+
+# WESAD notebook
+tensorflow
+scikit-learn
+pandas
+matplotlib

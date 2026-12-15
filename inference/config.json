@@ -1,0 +1,48 @@
+{
+  "model_name": "DeepFusionStressClassifier",
+  "audio_dim": 768,
+  "text_dim": 768,
+  "hrv_dim": 20,
+  "proj_dim": 256,
+  "fusion_dim": 512,
+  "hrv_features": [
+    "mean_rr",
+    "sdnn",
+    "rmssd",
+    "pnn50",
+    "pnn20",
+    "mean_hr",
+    "std_hr",
+    "min_hr",
+    "max_hr",
+    "lf_power",
+    "hf_power",
+    "lf_hf_ratio",
+    "vlf_power",
+    "total_power",
+    "sd1",
+    "sd2",
+    "sd1_sd2_ratio",
+    "sample_entropy",
+    "cv_rr",
+    "iqr_rr"
+  ],
+  "wav2vec2_model": "facebook/wav2vec2-base",
+  "roberta_model": "roberta-base",
+  "sample_rate": 16000,
+  "max_audio_len": 80000,
+  "ecg_fs": 700,
+  "hrv_window_sec": 60,
+  "hrv_step_sec": 30,
+  "labels": {
+    "0": "not_stressed",
+    "1": "stressed"
+  },
+  "best_val_metrics": {
+    "combined_f1": 0.8212,
+    "iemocap_f1": 0.7875,
+    "wesad_f1": 0.8548,
+    "iemocap_acc": 0.8016,
+    "wesad_acc": 0.8662
+  }
+}

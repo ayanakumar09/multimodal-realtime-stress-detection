@@ -1,0 +1,24 @@
+# Datasets (IEMOCAP and WESAD are not redistributable)
+data/
+*.pkl
+feature_cache/
+
+# Model weights and cached features
+*.pt
+*.pth
+*.npy
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# OS
+.DS_Store
