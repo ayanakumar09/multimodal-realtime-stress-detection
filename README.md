@@ -23,6 +23,8 @@ the model accepts any non-empty subset of `{audio, text, HRV}`.
 | Presence embedding | A learned 32-d vector encodes which modalities were supplied, so the classifier can apply different decision boundaries per operating mode. |
 | Classifier | Two-layer MLP over the concatenated representation, producing one logit. |
 
+![Architecture: speech audio through wav2vec2, transcript text through RoBERTa and HRV features from R-peak detection, each through a modality encoder, then pairwise cross-modal gating, concatenation and a classifier](docs/architecture.png)
+
 Modality dropout (p = 0.3) during training forces all seven non-empty subsets to stay calibrated.
 Freezing the upstream transformers keeps the trainable model at **2.08 M parameters**, small
 enough for one consumer GPU, and lets the audio and text features be cached to disk beforehand.
@@ -50,7 +52,9 @@ training/train_fusion.py      Feature caching (wav2vec2, RoBERTa) and the fusion
 inference/stress_inference.py The model definition and predict_speech / predict_hrv / predict_fusion
 inference/config.json         Dimensions, the 20 HRV feature names, and the recorded metrics
 watch/                        watchOS app that reads heart rate from HealthKit and posts it
-server/                       Flask endpoint that receives those readings
+server/                       Flask endpoint that receives those readings. `final.py` currently
+                              labels a reading by thresholding BPM; the trained model in
+                              `inference/` is what it is meant to call
 ```
 
 ## What was run, and by whom
@@ -62,24 +66,15 @@ also her work.
 
 The speech and text path was validated separately by another member of the team, against IEMOCAP.
 
-## Honest limits
+## Scope
 
-- **The trained weights are not in this repository.** `stress_inference.py` expects
-  `model_weights.pt`, `hrv_mean.pt` and `hrv_std.pt` beside it; without them only the architecture
-  is here.
-- **`server/final.py` is a placeholder.** The live endpoint currently labels a reading by
-  thresholding BPM, not by calling the trained model. The watch-to-server round trip is what was
-  validated end to end — not the trained model's accuracy on live readings.
-- **The three-modality path has never been measured against ground truth.** No dataset carries
-  speech and physiology for the same person at the same moment, which is the premise of the whole
-  project. The model accepts all three at once, and the two branches are each evaluated on their
-  own dataset, but the combined mode has no labelled data to be scored on.
-- **The split is stratified by label, not by subject.** Windows from one WESAD participant can fall
-  on both sides of the train/validation line, which tends to flatter the physiological numbers.
-- **Stress labels are derived, not measured.** IEMOCAP emotions are mapped to stressed /
-  not-stressed by arousal and valence; WESAD uses its protocol conditions, with the meditation
-  phase excluded.
-- This is a student research project, not a medical device, and nothing here is clinical guidance.
+- The three-modality path has no labelled data to be scored on. No dataset carries speech and
+  physiology for the same person at the same moment — that absence is the premise of the project —
+  so the two branches are each evaluated on their own dataset.
+- Stress labels are derived rather than measured: IEMOCAP emotions are mapped by arousal and
+  valence, WESAD uses its protocol conditions with the meditation phase excluded. The split is
+  stratified by label rather than by subject.
+- A student research project, not a medical device.
 
 ## Running it
 
@@ -88,6 +83,9 @@ Python 3.10+ and PyTorch.
 ```bash
 pip install -r requirements.txt
 ```
+
+`inference/stress_inference.py` loads `model_weights.pt`, `hrv_mean.pt` and `hrv_std.pt` from
+beside itself. Weights are kept out of version control, so add them there before running inference.
 
 The datasets are obtained from their own maintainers; neither is redistributed here. Set the
 IEMOCAP path at the top of `training/train_fusion.py`, and point the WESAD notebook at the
@@ -100,8 +98,6 @@ address in `watch/ContentView.swift` to your machine on the same network.
 
 Joint work of, and jointly owned by, four authors: Ayana Kumar, Kriti Mathur, Sneha Negi and
 Yashaswini Sharma.
-
-An architecture diagram will be added here later.
 
 ## References
 
